@@ -6,3 +6,7 @@ __pycache__/
 *.py[cod]
 .DS_Store
 backend /samples/resume.pdf
+backend /out.json
+backend /site/
+backend /site_ai/
+
