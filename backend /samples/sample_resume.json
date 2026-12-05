@@ -1,0 +1,29 @@
+{
+  "name": "Asha Nair",
+  "headline": "Computer Science student | Backend developer",
+  "summary": "Third-year CS student who enjoys building APIs and automation tools, and solving problems on competitive programming platforms.",
+  "contact": {
+    "email": "asha@example.com",
+    "phone": "+91 90000 00000",
+    "location": "Kozhikode, Kerala",
+    "github": "github.com/asha-example",
+    "linkedin": "https://www.linkedin.com/in/asha-example",
+    "website": null
+  },
+  "education": [
+    {"institution": "Example Institute of Technology", "degree": "B.Tech", "field": "Computer Science and Engineering", "start": "2023", "end": "2027", "grade": "CGPA 8.9"}
+  ],
+  "skills": ["Python", "C++", "FastAPI", "PostgreSQL", "React", "Git"],
+  "projects": [
+    {"title": "Contest Notifier", "description": "Sends WhatsApp alerts before upcoming coding contests.", "tech": ["Python", "n8n", "Docker"], "links": ["github.com/asha-example/contest-notifier"]},
+    {"title": "Maze Runner", "description": "Q-learning agent that learns to solve grid mazes.", "tech": ["Python", "NumPy", "Matplotlib"], "links": []},
+    {"title": "E-Waste Portal", "description": "Website and chatbot for booking e-waste pickups.", "tech": ["PostgreSQL", "n8n"], "links": []}
+  ],
+  "experience": [
+    {"company": "Example Labs", "role": "Backend Intern", "location": "Remote", "start": "May 2025", "end": "Jul 2025", "highlights": ["Built REST endpoints with FastAPI.", "Reduced report generation time by caching query results."]}
+  ],
+  "achievements": ["Specialist on Codeforces", "Finalist, college hackathon 2025"],
+  "certifications": [
+    {"name": "Python for Everybody", "issuer": "Coursera", "date": "2024"}
+  ]
+}
