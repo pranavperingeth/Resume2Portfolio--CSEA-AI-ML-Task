@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ r.name }} | Portfolio</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+{% macro dates(start, end) -%}
+  {%- if start and end -%}{{ start }} &ndash; {{ end }}
+  {%- elif start -%}{{ start }}
+  {%- elif end -%}{{ end }}
+  {%- endif -%}
+{%- endmacro %}
+
+<header class="topbar">
+  <a class="brand" href="#top">{{ r.name }}</a>
+  <nav>
+    {% for id, label in sections %}
+    <a href="#{{ id }}">{{ label }}</a>
+    {% endfor %}
+  </nav>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <h1>{{ r.name }}</h1>
+    {% if r.headline %}<p class="headline">{{ r.headline }}</p>{% endif %}
+    {% if r.summary %}<p class="summary">{{ r.summary }}</p>{% endif %}
+    {% if links %}
+    <div class="links">
+      {% for label, url in links %}
+      <a class="button" href="{{ url | href }}" target="_blank" rel="noopener noreferrer">{{ label }}</a>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% if meta %}<p class="meta">{{ meta | join(" · ") }}</p>{% endif %}
+  </section>
+
+  {% if r.skills %}
+  <section id="skills">
+    <h2>Skills</h2>
+    <ul class="chips">
+      {% for skill in r.skills %}<li>{{ skill }}</li>{% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if r.projects %}
+  <section id="projects">
+    <h2>Projects</h2>
+    <div class="grid">
+      {% for p in r.projects %}
+      <article class="card">
+        <h3>{{ p.title }}</h3>
+        {% if p.description %}<p>{{ p.description }}</p>{% endif %}
+        {% if p.tech %}
+        <ul class="chips small">
+          {% for t in p.tech %}<li>{{ t }}</li>{% endfor %}
+        </ul>
+        {% endif %}
+        {% if p.links %}
+        <p class="card-links">
+          {% for link in p.links %}
+          <a href="{{ link | href }}" target="_blank" rel="noopener noreferrer">{{ link | pretty_url }}</a>
+          {% endfor %}
+        </p>
+        {% endif %}
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if r.experience %}
+  <section id="experience">
+    <h2>Experience</h2>
+    <div class="timeline">
+      {% for e in r.experience %}
+      <article class="entry">
+        <div class="entry-head">
+          <h3>{{ e.role or e.company }}{% if e.role %} <span class="at">at {{ e.company }}</span>{% endif %}</h3>
+          <span class="when">{{ dates(e.start, e.end) }}</span>
+        </div>
+        {% if e.location %}<p class="where">{{ e.location }}</p>{% endif %}
+        {% if e.highlights %}
+        <ul>
+          {% for h in e.highlights %}<li>{{ h }}</li>{% endfor %}
+        </ul>
+        {% endif %}
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if r.education %}
+  <section id="education">
+    <h2>Education</h2>
+    <div class="timeline">
+      {% for ed in r.education %}
+      <article class="entry">
+        <div class="entry-head">
+          <h3>{{ ed.institution }}</h3>
+          <span class="when">{{ dates(ed.start, ed.end) }}</span>
+        </div>
+        {% if ed.degree or ed.field %}
+        <p class="where">{{ [ed.degree, ed.field] | select | join(", ") }}</p>
+        {% endif %}
+        {% if ed.grade %}<p class="where">{{ ed.grade }}</p>{% endif %}
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if r.achievements %}
+  <section id="achievements">
+    <h2>Achievements</h2>
+    <ul class="plain">
+      {% for a in r.achievements %}<li>{{ a }}</li>{% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if r.certifications %}
+  <section id="certifications">
+    <h2>Certifications</h2>
+    <ul class="plain">
+      {% for c in r.certifications %}
+      <li>{{ c.name }}{% if c.issuer %} &mdash; {{ c.issuer }}{% endif %}{% if c.date %} <span class="when">({{ c.date }})</span>{% endif %}</li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+</main>
+
+<footer>
+  <p>&copy; {{ r.name }}</p>
+</footer>
+
+</body>
+</html>
