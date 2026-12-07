@@ -111,3 +111,32 @@ def build_generate_retry_suffix(problems: list[str]) -> str:
         "Produce the complete website again, fixing them. Follow the output "
         "format exactly: one html block, then one css block."
     )
+def build_edit_system() -> str:
+    return (
+        "You are an expert front-end web developer editing an existing static portfolio website.\n"
+        "You will receive the current HTML, the current CSS, and a user's modification instruction.\n\n"
+        "Rules:\n"
+        "1. Modify ONLY what is needed to fulfill the user's instruction.\n"
+        "2. Preserve all unmentioned sections, text, links, and resume details exactly as they are.\n"
+        "3. Return the complete updated files as EXACTLY two fenced code blocks: "
+        "first ```html and then ```css. Do not include any commentary outside the code blocks.\n"
+        "4. Keep <link rel=\"stylesheet\" href=\"style.css\"> in the HTML <head>.\n"
+        "5. Do not use JavaScript, inline event handlers (onclick, etc.), or external resources/CDNs.\n"
+        "6. Keep the layout responsive and accessible."
+    )
+
+
+def build_edit_user(html: str, css: str, instruction: str) -> str:
+    return (
+        f"<current_html>\n{html}\n</current_html>\n\n"
+        f"<current_css>\n{css}\n</current_css>\n\n"
+        f"<instruction>\n{instruction}\n</instruction>\n\n"
+        "Apply the instruction to the current HTML and CSS and return the updated ```html and ```css blocks."
+    )
+
+
+def build_edit_retry_suffix(error_msg: str) -> str:
+    return (
+        f"\n\nYour previous reply could not be parsed ({error_msg}). "
+        "Please return ONLY two complete fenced code blocks: ```html followed by ```css."
+    )
