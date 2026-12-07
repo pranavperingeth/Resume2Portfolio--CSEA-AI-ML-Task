@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" fill="none">
+  <defs>
+    <linearGradient id="bg-grad" x1="10" y1="8" x2="86" y2="88" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#18181b" />
+      <stop offset="100%" stop-color="#09090b" />
+    </linearGradient>
+    <linearGradient id="accent-grad" x1="24" y1="20" x2="74" y2="76" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#a78bfa" />
+      <stop offset="100%" stop-color="#6366f1" />
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="88" height="88" rx="22" fill="url(#bg-grad)" stroke="#27272a" stroke-width="2" />
+  <!-- Resume sheet -->
+  <rect x="22" y="22" width="34" height="44" rx="6" fill="#27272a" stroke="#52525b" stroke-width="1.75" />
+  <line x1="29" y1="33" x2="46" y2="33" stroke="#a1a1aa" stroke-width="2.5" stroke-linecap="round" />
+  <line x1="29" y1="41" x2="49" y2="41" stroke="#71717a" stroke-width="2.2" stroke-linecap="round" />
+  <line x1="29" y1="48" x2="44" y2="48" stroke="#71717a" stroke-width="2.2" stroke-linecap="round" />
+  <line x1="29" y1="55" x2="40" y2="55" stroke="#71717a" stroke-width="2.2" stroke-linecap="round" />
+  <!-- Portfolio browser card overlay -->
+  <rect x="42" y="38" width="34" height="36" rx="7" fill="#18181b" stroke="url(#accent-grad)" stroke-width="2.2" />
+  <circle cx="49" cy="45" r="1.6" fill="#a78bfa" />
+  <circle cx="54.5" cy="45" r="1.6" fill="#818cf8" />
+  <circle cx="60" cy="45" r="1.6" fill="#6366f1" />
+  <!-- Code / spark accent inside portfolio -->
+  <path d="M53 56L48.5 60.5L53 65" stroke="#c4b5fd" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M65 56L69.5 60.5L65 65" stroke="#c4b5fd" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+  <line x1="60.5" y1="54.5" x2="57.5" y2="66.5" stroke="#8b5cf6" stroke-width="2.2" stroke-linecap="round" />
+  <!-- AI spark -->
+  <path d="M72 17L73.6 21.4L78 23L73.6 24.6L72 29L70.4 24.6L66 23L70.4 21.4L72 17Z" fill="url(#accent-grad)" />
+</svg>
