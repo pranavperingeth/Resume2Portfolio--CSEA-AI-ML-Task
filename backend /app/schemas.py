@@ -1,4 +1,31 @@
+
 from pydantic import BaseModel, Field
+
+
+
+
+class UploadResponse(BaseModel):
+    resume: Resume
+    html: str
+    css: str
+    warnings: list[str] = []
+
+
+class ChatRequest(BaseModel):
+    html: str
+    css: str
+    instruction: str
+
+
+class ChatResponse(BaseModel):
+    html: str
+    css: str
+    warnings: list[str] = []
+
+
+class DownloadRequest(BaseModel):
+    html: str
+    css: str
 
 
 class Contact(BaseModel):
