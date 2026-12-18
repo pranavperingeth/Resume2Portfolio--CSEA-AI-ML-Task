@@ -1,0 +1,182 @@
+.home {
+  --mint: #71f1be;
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 50% 35%, #11221e, transparent 58%), #090c0d;
+  color: #f7f9f8;
+  min-height: 100%;
+  overflow: auto;
+  font-family: "Helvetica Neue", Arial, sans-serif;
+}
+.home .contours {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  fill: none;
+  stroke: #57eab3;
+  opacity: 0.34;
+  stroke-width: 0.9;
+  mask-image: linear-gradient(to right, black, transparent 36% 64%, black);
+  pointer-events: none;
+}
+.home .wrap {
+  width: min(89%, 1290px);
+  margin: auto;
+}
+.home header .wrap,
+.home header strong,
+.uploadBox b {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.home header .wrap {
+  height: 86px;
+}
+.home header strong {
+  gap: 10px;
+  font-size: 20px;
+  letter-spacing: -0.85px;
+}
+.home header svg {
+  color: var(--mint);
+}
+.home button {
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+}
+.home button:disabled {
+  cursor: wait;
+}
+.home nav button,
+.home .outline {
+  background: #111717;
+  border: 1px solid #34403c;
+  color: #e2eae7;
+  border-radius: 30px;
+  padding: 11px 19px;
+  font-size: 14px;
+}
+.home button:hover,
+.home button:focus-visible {
+  border-color: var(--mint);
+  outline-color: var(--mint);
+}
+.intro {
+  min-height: calc(100svh - 86px);
+  display: grid;
+  place-items: center;
+  padding: clamp(34px, 6vh, 90px) 0 max(64px, 14vh);
+  text-align: center;
+}
+.home h1 {
+  margin: 0;
+  font-size: clamp(2rem, min(9.65vw, 10.6vh), 6.8rem);
+  line-height: 1.01;
+  letter-spacing: -0.069em;
+  font-weight: 600;
+}
+.home p {
+  color: #b6c1bf;
+  max-width: 465px;
+  margin: 24px auto 36px;
+  text-wrap: balance;
+  font-size: clamp(16px, 1.45vw, 20px);
+  line-height: 1.5;
+}
+.home [role="alert"] {
+  color: #ffaca4;
+}
+.home .uploadBox {
+  display: grid;
+  justify-items: center;
+  gap: 15px;
+  background: #101716de;
+  border: 1px dashed #4a625a;
+  width: min(100%, 460px);
+  margin: auto;
+  border-radius: 20px;
+  padding: 32px 12px;
+  color: #afbab6;
+  font-size: 14px;
+}
+.uploadBox > * {
+  pointer-events: none;
+}
+.uploadBox b {
+  background: var(--mint);
+  color: #061e16;
+  padding: 16px 27px;
+  border-radius: 12px;
+  font-size: 16px;
+  gap: 10px;
+}
+.home .uploadBox:is(:hover, .over) {
+  border-color: var(--mint);
+  background: #12201d;
+}
+.home dialog {
+  background: #141c1a;
+  color: white;
+  border: 1px solid #3b4944;
+  border-radius: 20px;
+  padding: 28px;
+  width: min(90%, 490px);
+  line-height: 1.6;
+}
+.home dialog h2 {
+  margin: 0;
+  letter-spacing: -1px;
+}
+.home dialog li {
+  margin-top: 12px;
+}
+.home dialog ol {
+  padding-left: 20px;
+}
+.home dialog button {
+  float: right;
+}
+.home dialog::backdrop {
+  background: #000b;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .home .contours {
+    animation: swell 10s ease-in-out infinite alternate;
+  }
+  @keyframes swell {
+    to {
+      transform: translateY(-4%);
+      opacity: 0.5;
+    }
+  }
+  .home .uploadBox:disabled svg {
+    animation: lift 1s ease-in-out infinite alternate;
+  }
+  @keyframes lift {
+    to {
+      transform: translateY(-4px);
+    }
+  }
+}
+@media (max-width: 600px) {
+  .home header strong {
+    font-size: 16px;
+    gap: 5px;
+  }
+  .home header svg {
+    width: 24px;
+  }
+  .home nav button {
+    font-size: 12px;
+    padding: 9px 12px;
+  }
+  .home .contours {
+    opacity: 0.16;
+    mask-image: linear-gradient(black, transparent 30% 65%, black);
+  }
+}

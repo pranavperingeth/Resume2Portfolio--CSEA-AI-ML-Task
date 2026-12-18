@@ -1,15 +1,11 @@
+import Home from "./Home";
+import { portfolio, previewCSS, exportCSS } from "./artwork";
 import { useEffect, useId, useRef, useState } from "react";
-import Editor from "@monaco-editor/react";
+import { lazy, Suspense } from "react";
 import { uploadResume, chatEdit, downloadZip } from "./api";
 import "./App.css";
 
-const SUGGESTIONS = [
-  "Dark theme with subtle purple accents",
-  "Clean editorial layout with serif headings",
-  "Make project cards a 2-column grid",
-  "Add a sticky top navigation bar",
-];
-
+const Editor = lazy(() => import("@monaco-editor/react"));
 const VIEWPORTS = [
   { id: "desktop", label: "Desktop", width: "100%" },
   { id: "tablet", label: "Tablet", width: "768px" },
@@ -21,17 +17,27 @@ function buildSrcDoc(html, css) {
   const styleTag = `<style>\n${css}\n</style>`;
   const linkRegex = /<link[^>]*href=["']style\.css["'][^>]*>/i;
   if (linkRegex.test(html)) {
-    return html.replace(linkRegex, styleTag);
+    return html.replace(linkRegex, () => styleTag);
   }
   if (html.includes("</head>")) {
-    return html.replace("</head>", `${styleTag}\n</head>`);
+    return html.replace("</head>", () => `${styleTag}\n</head>`);
   }
   return `${styleTag}\n${html}`;
 }
 
 function SparkIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3Z" />
     </svg>
   );
@@ -39,7 +45,17 @@ function SparkIcon() {
 
 function UploadIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
       <polyline points="17 8 12 3 7 8" />
       <line x1="12" y1="3" x2="12" y2="15" />
@@ -49,7 +65,17 @@ function UploadIcon() {
 
 function SendIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <line x1="12" y1="19" x2="12" y2="5" />
       <polyline points="5 12 12 5 19 12" />
     </svg>
@@ -58,7 +84,17 @@ function SendIcon() {
 
 function DownloadIcon() {
   return (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      width="15"
+      height="15"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
       <polyline points="7 10 12 15 17 10" />
       <line x1="12" y1="15" x2="12" y2="3" />
@@ -68,7 +104,17 @@ function DownloadIcon() {
 
 function UndoIcon() {
   return (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      width="15"
+      height="15"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M3 7v6h6" />
       <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13" />
     </svg>
@@ -77,7 +123,17 @@ function UndoIcon() {
 
 function RedoIcon() {
   return (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      width="15"
+      height="15"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M21 7v6h-6" />
       <path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13" />
     </svg>
@@ -122,6 +178,10 @@ export default function App() {
       return;
     }
 
+    if (file.size > 5 * 1024 * 1024) {
+      setError("Choose a PDF up to 5 MB.");
+      return;
+    }
     setLoading(true);
     setLoadingLabel("Extracting resume and building your portfolio...");
     setError("");
@@ -129,11 +189,15 @@ export default function App() {
 
     try {
       const data = await uploadResume(file);
-      setSite({ html: data.html, css: data.css });
+      const generated = portfolio(data);
+      setSite(generated);
+      setStudioView("preview");
+      setViewport("desktop");
+      setInstruction("");
       setCandidateName(data.resume?.name || "");
       setHistory([]);
       setRedoStack([]);
-      setWarnings(data.warnings || []);
+      setWarnings(generated.warnings);
       setMessages([
         {
           role: "assistant",
@@ -176,7 +240,7 @@ export default function App() {
       const data = await chatEdit(site.html, site.css, trimmed);
       setHistory((prev) => [...prev, site]);
       setRedoStack([]);
-      setSite({ html: data.html, css: data.css });
+      setSite({ ...site, html: data.html, css: data.css });
       setWarnings(data.warnings || []);
       setMessages((prev) => [
         ...prev,
@@ -231,9 +295,9 @@ export default function App() {
   }
 
   async function handleCopyCode() {
-    const content = site[activeTab];
-    if (!content) return;
     try {
+      const content = activeTab === "css" ? await exportCSS(site) : site.html;
+      if (!content) return;
       await navigator.clipboard.writeText(content);
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
@@ -243,8 +307,9 @@ export default function App() {
   }
 
   const versionNumber = history.length + 1;
-  const activeViewport = VIEWPORTS.find((v) => v.id === viewport) || VIEWPORTS[0];
-  const hasSite = Boolean(site.html);
+  const activeViewport =
+    VIEWPORTS.find((v) => v.id === viewport) || VIEWPORTS[0];
+  const hasSite = Boolean(site.fallback);
 
   return (
     <div className="app">
@@ -258,363 +323,349 @@ export default function App() {
         className="visually-hidden"
       />
 
-      <header className="topbar">
-        <div className="brand-group">
-          <div className="brand-mark">
-            <SparkIcon />
-          </div>
-          <h1>Resume2Portfolio</h1>
-          {candidateName && (
-            <span className="pill-badge" title={candidateName}>
-              {candidateName}
-            </span>
-          )}
-          {hasSite && (
-            <span className="version-badge">v{versionNumber}</span>
-          )}
-        </div>
-
-        <div className="topbar-actions">
-          <button
-            type="button"
-            className="btn ghost"
-            onClick={() => fileInputRef.current?.click()}
-            disabled={loading}
-          >
-            <UploadIcon />
-            <span>{hasSite ? "New PDF" : "Upload PDF"}</span>
-          </button>
-
-          <div className="btn-group" role="group" aria-label="Version history">
-            <button
-              type="button"
-              className="btn icon-btn"
-              onClick={handleUndo}
-              disabled={history.length === 0 || loading}
-              aria-label="Undo last AI edit"
-              title="Undo"
-            >
-              <UndoIcon />
-            </button>
-            <button
-              type="button"
-              className="btn icon-btn"
-              onClick={handleRedo}
-              disabled={redoStack.length === 0 || loading}
-              aria-label="Redo AI edit"
-              title="Redo"
-            >
-              <RedoIcon />
-            </button>
-          </div>
-
-          <button
-            type="button"
-            className="btn primary"
-            onClick={() => downloadZip(site.html, site.css)}
-            disabled={!hasSite || loading}
-          >
-            <DownloadIcon />
-            <span>Download ZIP</span>
-          </button>
-        </div>
-      </header>
-
-      {error && (
-        <div className="error-banner" role="alert">
-          <span>{error}</span>
-          <button
-            type="button"
-            className="banner-dismiss"
-            onClick={() => setError("")}
-            aria-label="Dismiss error"
-          >
-            ×
-          </button>
-        </div>
-      )}
-
-      <main className="workspace">
-        {/* Left: Open WebUI-style Chat Assistant */}
-        <section className="chat-pane" aria-label="Assistant chat">
-          <div className="chat-scroll">
-            {!hasSite && messages.length === 0 ? (
-              <div className="chat-welcome">
-                <div className="welcome-badge">
-                  <SparkIcon />
-                </div>
-                <h2>Turn your resume into a portfolio</h2>
-                <p>
-                  Upload a PDF resume to generate clean, responsive HTML &amp; CSS,
-                  then iterate through conversation or edit the code directly.
-                </p>
-
-                <div
-                  className={`dropzone ${isDragging ? "dragging" : ""}`}
-                  onDragOver={(e) => {
-                    e.preventDefault();
-                    if (!loading) setIsDragging(true);
-                  }}
-                  onDragLeave={() => setIsDragging(false)}
-                  onDrop={handleDrop}
-                >
-                  <UploadIcon />
-                  <p className="dropzone-title">
-                    {loading ? loadingLabel : "Drop your PDF resume here"}
-                  </p>
-                  <span className="dropzone-sub">PDF up to 5 MB</span>
-                  <button
-                    type="button"
-                    className="btn primary"
-                    onClick={() => fileInputRef.current?.click()}
-                    disabled={loading}
-                  >
-                    {loading ? "Generating..." : "Choose PDF file"}
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <div className="chat-thread">
-                {messages.map((m, i) => (
-                  <article key={i} className={`chat-row ${m.role}`}>
-                    {m.role !== "system" && (
-                      <div className="chat-meta">
-                        <span className={`avatar ${m.role}`}>
-                          {m.role === "user" ? "Y" : <SparkIcon />}
-                        </span>
-                        <span className="role-name">
-                          {m.role === "user" ? "You" : "Assistant"}
-                        </span>
-                      </div>
-                    )}
-                    <div className={`msg-bubble ${m.role}`}>{m.text}</div>
-                  </article>
-                ))}
-
-                {loading && (
-                  <article className="chat-row assistant" aria-live="polite">
-                    <div className="chat-meta">
-                      <span className="avatar assistant">
-                        <SparkIcon />
-                      </span>
-                      <span className="role-name">Assistant</span>
-                    </div>
-                    <div className="msg-bubble assistant thinking">
-                      <span className="dots" aria-hidden="true">
-                        <span />
-                        <span />
-                        <span />
-                      </span>
-                      <span>{loadingLabel || "Working..."}</span>
-                    </div>
-                  </article>
-                )}
-                <div ref={messagesEndRef} />
-              </div>
-            )}
-          </div>
-
-          <div className="composer-dock">
-            {hasSite && (
-              <div className="suggestion-row" aria-label="Quick edit suggestions">
-                {SUGGESTIONS.map((s) => (
-                  <button
-                    key={s}
-                    type="button"
-                    className="suggestion-chip"
-                    onClick={() => submitInstruction(s)}
-                    disabled={loading}
-                  >
-                    {s}
-                  </button>
-                ))}
-              </div>
-            )}
-
-            <form
-              ref={formRef}
-              className="composer-pill"
-              onSubmit={handleFormSubmit}
-            >
+      {!hasSite ? (
+        <Home
+          loading={loading}
+          error={error}
+          upload={() => fileInputRef.current.click()}
+          dragging={isDragging}
+          drag={setIsDragging}
+          drop={handleDrop}
+        />
+      ) : (
+        <>
+          <header className="topbar">
+            <div className="brand-group">
               <button
-                type="button"
-                className="composer-attach"
-                onClick={() => fileInputRef.current?.click()}
+                className="btn ghost"
                 disabled={loading}
-                aria-label="Upload a different PDF resume"
-                title="Upload PDF"
+                onClick={() => {
+                  setSite({ html: "", css: "" });
+                  setError("");
+                  setInstruction("");
+                }}
               >
-                <UploadIcon />
+                ← Home
               </button>
-
-              <label htmlFor={chatInputId} className="visually-hidden">
-                Describe a portfolio change
-              </label>
-              <textarea
-                id={chatInputId}
-                rows={1}
-                placeholder={
-                  hasSite
-                    ? "Ask to change layout, colors, fonts, or sections..."
-                    : "Upload a PDF resume first..."
-                }
-                value={instruction}
-                onChange={(e) => setInstruction(e.target.value)}
-                onKeyDown={handleComposerKeyDown}
-                disabled={!hasSite || loading}
-              />
-
-              <button
-                type="submit"
-                className="composer-send"
-                disabled={!hasSite || loading || !instruction.trim()}
-                aria-label="Send instruction"
-                title="Send (Enter)"
-              >
-                <SendIcon />
-              </button>
-            </form>
-            <p className="composer-hint">
-              Press <kbd>Enter</kbd> to send · <kbd>Shift</kbd>+<kbd>Enter</kbd> for new line
-            </p>
-          </div>
-        </section>
-
-        {/* Right: Artifact Studio (Preview / Code / Split) */}
-        <section className="studio-pane" aria-label="Portfolio studio">
-          <div className="studio-toolbar">
-            <div className="segmented" role="group" aria-label="Studio view mode">
-              {["preview", "code", "split"].map((mode) => (
-                <button
-                  key={mode}
-                  type="button"
-                  className={studioView === mode ? "seg-btn active" : "seg-btn"}
-                  aria-pressed={studioView === mode}
-                  onClick={() => setStudioView(mode)}
-                >
-                  {mode[0].toUpperCase() + mode.slice(1)}
-                </button>
-              ))}
+              {candidateName && (
+                <span className="pill-badge" title={candidateName}>
+                  {candidateName}
+                </span>
+              )}
+              {hasSite && (
+                <span className="version-badge">v{versionNumber}</span>
+              )}
             </div>
 
-            <div className="studio-controls">
-              {warnings.length > 0 && (
+            <div className="topbar-actions">
+              <button
+                type="button"
+                className="btn ghost"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={loading}
+              >
+                <UploadIcon />
+                <span>{hasSite ? "New PDF" : "Upload PDF"}</span>
+              </button>
+
+              <div
+                className="btn-group"
+                role="group"
+                aria-label="Version history"
+              >
                 <button
                   type="button"
-                  className={`warning-pill ${showWarnings ? "open" : ""}`}
-                  aria-expanded={showWarnings}
-                  onClick={() => setShowWarnings((v) => !v)}
+                  className="btn icon-btn"
+                  onClick={handleUndo}
+                  disabled={history.length === 0 || loading}
+                  aria-label="Undo last AI edit"
+                  title="Undo"
                 >
-                  {warnings.length} {warnings.length === 1 ? "warning" : "warnings"}
+                  <UndoIcon />
                 </button>
-              )}
+                <button
+                  type="button"
+                  className="btn icon-btn"
+                  onClick={handleRedo}
+                  disabled={redoStack.length === 0 || loading}
+                  aria-label="Redo AI edit"
+                  title="Redo"
+                >
+                  <RedoIcon />
+                </button>
+              </div>
 
-              {(studioView === "preview" || studioView === "split") && (
-                <div className="segmented compact" role="group" aria-label="Preview viewport size">
-                  {VIEWPORTS.map((vp) => (
+              <button
+                type="button"
+                className="btn primary"
+                onClick={() =>
+                  exportCSS(site)
+                    .then((css) => downloadZip(site.html, css))
+                    .catch((err) => setError(err.message))
+                }
+                disabled={!hasSite || loading}
+              >
+                <DownloadIcon />
+                <span>Download ZIP</span>
+              </button>
+            </div>
+          </header>
+
+          {error && (
+            <div className="error-banner" role="alert">
+              <span>{error}</span>
+              <button
+                type="button"
+                className="banner-dismiss"
+                onClick={() => setError("")}
+                aria-label="Dismiss error"
+              >
+                ×
+              </button>
+            </div>
+          )}
+
+          <main className="workspace">
+            {/* Left: Open WebUI-style Chat Assistant */}
+            <section className="chat-pane" aria-label="Assistant chat">
+              <div className="chat-scroll">
+                <div className="chat-thread">
+                  {messages.map((m, i) => (
+                    <article key={i} className={`chat-row ${m.role}`}>
+                      {m.role !== "system" && (
+                        <div className="chat-meta">
+                          <span className={`avatar ${m.role}`}>
+                            {m.role === "user" ? "Y" : <SparkIcon />}
+                          </span>
+                          <span className="role-name">
+                            {m.role === "user" ? "You" : "Assistant"}
+                          </span>
+                        </div>
+                      )}
+                      <div className={`msg-bubble ${m.role}`}>{m.text}</div>
+                    </article>
+                  ))}
+
+                  {loading && (
+                    <article className="chat-row assistant" aria-live="polite">
+                      <div className="chat-meta">
+                        <span className="avatar assistant">
+                          <SparkIcon />
+                        </span>
+                        <span className="role-name">Assistant</span>
+                      </div>
+                      <div className="msg-bubble assistant thinking">
+                        <span className="dots" aria-hidden="true">
+                          <span />
+                          <span />
+                          <span />
+                        </span>
+                        <span>{loadingLabel || "Working..."}</span>
+                      </div>
+                    </article>
+                  )}
+                  <div ref={messagesEndRef} />
+                </div>
+              </div>
+
+              <div className="composer-dock">
+                <form
+                  ref={formRef}
+                  className="composer-pill"
+                  onSubmit={handleFormSubmit}
+                >
+                  <button
+                    type="button"
+                    className="composer-attach"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={loading}
+                    aria-label="Upload a different PDF resume"
+                    title="Upload PDF"
+                  >
+                    <UploadIcon />
+                  </button>
+
+                  <label htmlFor={chatInputId} className="visually-hidden">
+                    Describe a portfolio change
+                  </label>
+                  <textarea
+                    id={chatInputId}
+                    rows={1}
+                    placeholder={
+                      hasSite
+                        ? "Ask to change layout, colors, fonts, or sections..."
+                        : "Upload a PDF resume first..."
+                    }
+                    value={instruction}
+                    onChange={(e) => setInstruction(e.target.value)}
+                    onKeyDown={handleComposerKeyDown}
+                    disabled={!hasSite || loading}
+                  />
+
+                  <button
+                    type="submit"
+                    className="composer-send"
+                    disabled={!hasSite || loading || !instruction.trim()}
+                    aria-label="Send instruction"
+                    title="Send (Enter)"
+                  >
+                    <SendIcon />
+                  </button>
+                </form>
+                <p className="composer-hint">
+                  Press <kbd>Enter</kbd> to send · <kbd>Shift</kbd>+
+                  <kbd>Enter</kbd> for new line
+                </p>
+              </div>
+            </section>
+
+            {/* Right: Artifact Studio (Preview / Code / Split) */}
+            <section className="studio-pane" aria-label="Portfolio studio">
+              <div className="studio-toolbar">
+                <div
+                  className="segmented"
+                  role="group"
+                  aria-label="Studio view mode"
+                >
+                  {["preview", "code", "split"].map((mode) => (
                     <button
-                      key={vp.id}
+                      key={mode}
                       type="button"
-                      className={viewport === vp.id ? "seg-btn active" : "seg-btn"}
-                      aria-pressed={viewport === vp.id}
-                      onClick={() => setViewport(vp.id)}
+                      className={
+                        studioView === mode ? "seg-btn active" : "seg-btn"
+                      }
+                      aria-pressed={studioView === mode}
+                      onClick={() => setStudioView(mode)}
                     >
-                      {vp.label}
+                      {mode[0].toUpperCase() + mode.slice(1)}
                     </button>
                   ))}
                 </div>
-              )}
 
-              {(studioView === "code" || studioView === "split") && (
-                <div className="code-toolbar-group">
-                  <div className="segmented compact" role="group" aria-label="Code file">
+                <div className="studio-controls">
+                  {warnings.length > 0 && (
                     <button
                       type="button"
-                      className={activeTab === "html" ? "seg-btn active" : "seg-btn"}
-                      aria-pressed={activeTab === "html"}
-                      onClick={() => setActiveTab("html")}
+                      className={`warning-pill ${showWarnings ? "open" : ""}`}
+                      aria-expanded={showWarnings}
+                      onClick={() => setShowWarnings((v) => !v)}
                     >
-                      index.html
+                      {warnings.length}{" "}
+                      {warnings.length === 1 ? "warning" : "warnings"}
                     </button>
-                    <button
-                      type="button"
-                      className={activeTab === "css" ? "seg-btn active" : "seg-btn"}
-                      aria-pressed={activeTab === "css"}
-                      onClick={() => setActiveTab("css")}
+                  )}
+
+                  {(studioView === "preview" || studioView === "split") && (
+                    <div
+                      className="segmented compact"
+                      role="group"
+                      aria-label="Preview viewport size"
                     >
-                      style.css
-                    </button>
-                  </div>
-                  <button
-                    type="button"
-                    className="btn ghost small"
-                    onClick={handleCopyCode}
-                    disabled={!hasSite}
-                  >
-                    {copied ? "Copied" : "Copy"}
-                  </button>
+                      {VIEWPORTS.map((vp) => (
+                        <button
+                          key={vp.id}
+                          type="button"
+                          className={
+                            viewport === vp.id ? "seg-btn active" : "seg-btn"
+                          }
+                          aria-pressed={viewport === vp.id}
+                          onClick={() => setViewport(vp.id)}
+                        >
+                          {vp.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {(studioView === "code" || studioView === "split") && (
+                    <div className="code-toolbar-group">
+                      <div
+                        className="segmented compact"
+                        role="group"
+                        aria-label="Code file"
+                      >
+                        <button
+                          type="button"
+                          className={
+                            activeTab === "html" ? "seg-btn active" : "seg-btn"
+                          }
+                          aria-pressed={activeTab === "html"}
+                          onClick={() => setActiveTab("html")}
+                        >
+                          index.html
+                        </button>
+                        <button
+                          type="button"
+                          className={
+                            activeTab === "css" ? "seg-btn active" : "seg-btn"
+                          }
+                          aria-pressed={activeTab === "css"}
+                          onClick={() => setActiveTab("css")}
+                        >
+                          style.css
+                        </button>
+                      </div>
+                      <button
+                        type="button"
+                        className="btn ghost small"
+                        onClick={handleCopyCode}
+                        disabled={!hasSite}
+                      >
+                        {copied ? "Copied" : "Copy"}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {showWarnings && warnings.length > 0 && (
+                <div className="warnings-drawer">
+                  <ul>
+                    {warnings.map((w, idx) => (
+                      <li key={idx}>{w}</li>
+                    ))}
+                  </ul>
                 </div>
               )}
-            </div>
-          </div>
 
-          {showWarnings && warnings.length > 0 && (
-            <div className="warnings-drawer">
-              <ul>
-                {warnings.map((w, idx) => (
-                  <li key={idx}>{w}</li>
-                ))}
-              </ul>
-            </div>
-          )}
+              <div className={`studio-body view-${studioView}`}>
+                {(studioView === "code" || studioView === "split") && (
+                  <div className="editor-surface">
+                    <Suspense fallback="Loading editor…">
+                      <Editor
+                        height="100%"
+                        language={activeTab}
+                        theme="vs-dark"
+                        value={site[activeTab]}
+                        onChange={handleEditorChange}
+                        options={{
+                          minimap: { enabled: false },
+                          fontSize: 13,
+                          wordWrap: "on",
+                          padding: { top: 12 },
+                          scrollBeyondLastLine: false,
+                        }}
+                      />
+                    </Suspense>
+                  </div>
+                )}
 
-          <div className={`studio-body view-${studioView}`}>
-            {(studioView === "code" || studioView === "split") && (
-              <div className="editor-surface">
-                <Editor
-                  height="100%"
-                  language={activeTab}
-                  theme="vs-dark"
-                  value={site[activeTab]}
-                  onChange={handleEditorChange}
-                  options={{
-                    minimap: { enabled: false },
-                    fontSize: 13,
-                    wordWrap: "on",
-                    padding: { top: 12 },
-                    scrollBeyondLastLine: false,
-                  }}
-                />
-              </div>
-            )}
-
-            {(studioView === "preview" || studioView === "split") && (
-              <div className="preview-stage">
-                {hasSite ? (
-                  <iframe
-                    title="Portfolio Preview"
-                    sandbox=""
-                    srcDoc={buildSrcDoc(site.html, site.css)}
-                    className="preview-frame"
-                    style={{ maxInlineSize: activeViewport.width }}
-                  />
-                ) : (
-                  <div className="studio-empty">
-                    <div className="empty-card">
-                      <span className="empty-pill">Live Artifact Preview</span>
-                      <p>
-                        Your generated website will render here inside a sandboxed
-                        preview. Switch between Desktop, Tablet, and Mobile or edit
-                        the HTML &amp; CSS live.
-                      </p>
-                    </div>
+                {(studioView === "preview" || studioView === "split") && (
+                  <div className="preview-stage">
+                    <iframe
+                      title="Portfolio Preview"
+                      sandbox=""
+                      srcDoc={buildSrcDoc(site.html, previewCSS(site))}
+                      className="preview-frame"
+                      style={{ maxInlineSize: activeViewport.width }}
+                    />
                   </div>
                 )}
               </div>
-            )}
-          </div>
-        </section>
-      </main>
+            </section>
+          </main>
+        </>
+      )}
     </div>
   );
 }
