@@ -1,0 +1,248 @@
+/* Art direction for the isolated portfolio document. */
+[data-scene],
+[data-study] {
+  --light: color-mix(in srgb, var(--tint) 65%, transparent);
+  --wash: color-mix(in srgb, var(--tint) 22%, transparent);
+  position: relative;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  min-width: 0;
+  box-sizing: border-box;
+  background: radial-gradient(ellipse closest-side, var(--wash), transparent);
+}
+[data-scene] {
+  margin: 0 auto;
+  width: min(100%, 34rem);
+  aspect-ratio: 1;
+}
+[data-scene]::after,
+[data-study]::after {
+  content: "";
+  position: absolute;
+  inset: 4%;
+  background: var(--still) center / contain no-repeat;
+  filter: drop-shadow(0 1.4rem 1.1rem #05091938);
+}
+[data-scene]::before,
+[data-study]::before {
+  content: "";
+  position: absolute;
+  inset: 5%;
+  border: 1px solid var(--wash);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 1%, var(--tint) 0 3px, transparent 4px),
+    radial-gradient(circle at 10% 78%, var(--tint) 0 2px, transparent 3px),
+    radial-gradient(circle at 90% 22%, var(--light) 0 4px, transparent 5px),
+    repeating-conic-gradient(
+      from 15deg,
+      var(--light) 0 0.32deg,
+      transparent 0.45deg 5deg
+    );
+  mask-image: radial-gradient(closest-side, transparent 88%, black 89%);
+}
+:is(
+  [data-scene="cube"],
+  [data-scene="chip"],
+  [data-scene="towers"],
+  [data-scene="bridge"],
+  [data-scene="layers"],
+  [data-scene="signal"]
+)::before {
+  inset: 0;
+  border: none;
+  border-radius: 0;
+  background:
+    radial-gradient(circle, var(--tint) 1.5px, transparent 2px) center / 64px
+      64px,
+    linear-gradient(var(--wash) 1px, transparent 1px) center / 32px 32px,
+    linear-gradient(90deg, var(--wash) 1px, transparent 1px) center / 32px 32px;
+  mask-image: radial-gradient(closest-side, #000 60%, transparent);
+  transform: skewY(-12deg);
+  --motion-track: trace-grid;
+}
+:is(
+  [data-scene="flask"],
+  [data-scene="helix"],
+  [data-scene="molecule"],
+  [data-scene="orbit"],
+  [data-scene="bloom"],
+  [data-scene="knot"]
+)::before {
+  background:
+    radial-gradient(circle at 14% 25%, var(--tint) 0 4px, transparent 5px),
+    radial-gradient(circle at 85% 76%, var(--tint) 0 3px, transparent 4px),
+    repeating-radial-gradient(
+      ellipse closest-side,
+      transparent 0 9%,
+      var(--wash) 9.2% 9.5%,
+      transparent 9.8% 10%
+    );
+  mask-image: none;
+  transform: rotate(-32deg) scaleY(0.78);
+}
+[data-study] {
+  width: 100%;
+  height: clamp(9rem, 16vw, 13rem);
+  margin: 0 0 1.3rem;
+  background:
+    radial-gradient(ellipse at 50% 90%, var(--wash), transparent 65%),
+    repeating-linear-gradient(
+      125deg,
+      transparent 0 15px,
+      color-mix(in srgb, var(--tint) 12%, transparent) 15px 16px
+    );
+  border-radius: 0.65rem;
+  overflow: hidden;
+}
+[data-study]::before {
+  inset: -20% auto;
+  height: 140%;
+  aspect-ratio: 1;
+}
+[data-study]::after {
+  inset: 0;
+  filter: drop-shadow(0 9px 6px #0003);
+}
+[data-scene].inset-art {
+  float: right;
+  width: min(44%, 29rem);
+  margin: 0 0 1rem 1.5rem;
+}
+section:has([data-scene].inset-art) + section {
+  clear: both;
+}
+@media (max-width: 600px) {
+  [data-scene],
+  [data-scene].inset-art {
+    float: none;
+    width: min(76vw, 100%, 19rem);
+    margin: 0 auto 1rem;
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-scene]::after {
+    background-image: var(--turntable, var(--still));
+    animation: art-lift 4.7s ease-in-out infinite alternate;
+    transition: scale 0.45s ease;
+  }
+  [data-scene]:hover::after {
+    scale: 1.065;
+  }
+  [data-scene]::before {
+    animation: var(--motion-track, art-dial) 42s linear infinite;
+  }
+  [data-study]::after {
+    transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.25, 1);
+  }
+  :is(article, a, li):is(:hover, :focus-within) [data-study]::after,
+  [data-study]:hover::after {
+    transform: perspective(45rem) translateY(-4px) rotate(-6deg) rotateY(-12deg)
+      scale(1.1);
+  }
+  [data-study]::before {
+    transition: rotate 1s ease;
+  }
+  :hover > [data-study]::before {
+    rotate: 45deg;
+  }
+  @keyframes art-dial {
+    to {
+      rotate: 1turn;
+    }
+  }
+  @keyframes trace-grid {
+    to {
+      background-position: calc(50% + 128px) calc(50% - 128px);
+    }
+  }
+  @keyframes art-lift {
+    from {
+      translate: 0 1.8%;
+    }
+    to {
+      translate: 0 -2.6%;
+    }
+  }
+  @supports (animation-timeline: view()) {
+    [data-study]::after {
+      animation: art-enter linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 95%;
+    }
+    @keyframes art-enter {
+      from {
+        translate: 0 14%;
+        rotate: 8deg;
+        opacity: 0.65;
+      }
+      to {
+        translate: 0 0;
+        rotate: 0deg;
+        opacity: 1;
+      }
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  [data-scene]:hover,
+  [data-study]:hover {
+    box-shadow: inset 0 0 0 1px var(--wash);
+  }
+}
+
+/* Continue the artwork palette into the reading experience. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  :where(article:has([data-study])) {
+    transition:
+      box-shadow 0.4s ease,
+      translate 0.4s ease;
+  }
+  :where(article:has([data-study])):is(:hover, :focus-within) {
+    translate: 0 -4px;
+    box-shadow: 0 1rem 2.8rem -1.4rem #090f2440;
+  }
+  :where(main, header):has([data-scene]) h1 {
+    animation: cover-title 0.7s cubic-bezier(0.2, 0.8, 0.25, 1);
+  }
+  @keyframes cover-title {
+    from {
+      opacity: 0.55;
+      translate: 0 0.22em;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+  @supports (animation-timeline: scroll()) {
+    html:has([data-scene])::before {
+      content: "";
+      position: fixed;
+      inset: 0 0 auto;
+      height: 3px;
+      z-index: 1000;
+      pointer-events: none;
+      transform-origin: left;
+      background: linear-gradient(
+        90deg,
+        var(--cover-tint),
+        color-mix(in srgb, var(--cover-tint), white 35%)
+      );
+      animation: art-progress linear both;
+      animation-timeline: scroll(root);
+    }
+    @keyframes art-progress {
+      from {
+        scale: 0 1;
+      }
+      to {
+        scale: 1 1;
+      }
+    }
+  }
+}
